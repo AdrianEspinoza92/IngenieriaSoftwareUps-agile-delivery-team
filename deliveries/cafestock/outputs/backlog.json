@@ -1,0 +1,190 @@
+{
+  "epics": [
+    {
+      "id": "E-01",
+      "title": "Registrar la venta en el momento, sin frenar la atención",
+      "value": "El empleado de ventas registra cada venta en el instante en vez de dejarla para el cierre; cimiento de toda la cadena de valor y ataque directo al riesgo #1 del canvas.",
+      "priority": 1,
+      "origin": ["mvp:funcionalidades-minimas-US-01", "R-01", "R-09", "R-10", "pain:registro-incompleto-ventas"]
+    },
+    {
+      "id": "E-02",
+      "title": "Que el inventario refleje el consumo real sin anotar a mano",
+      "value": "Cada venta descuenta insumos por receta y las entradas de compra reponen; el stock deja de ser 'en el papel' y se vuelve verdad utilizable para alertar.",
+      "priority": 2,
+      "origin": ["mvp:funcionalidades-minimas-US-02", "mvp:funcionalidades-minimas-US-06", "R-02", "R-06", "pain:consumo-insumos-no-rastreado", "pain:inventario-manual-impreciso"]
+    },
+    {
+      "id": "E-03",
+      "title": "Enterarse del stock bajo antes de que se acabe",
+      "value": "El equipo recibe una alerta proactiva cuando un insumo cae bajo su mínimo; es el outcome/impacto que mueve la métrica de quiebres por semana.",
+      "priority": 3,
+      "origin": ["mvp:funcionalidades-minimas-US-03", "mvp:funcionalidades-minimas-US-05", "mvp:outcome", "R-03", "R-11", "pain:quiebres-stock", "pain:dependencia-memoria-avisos"]
+    },
+    {
+      "id": "E-04",
+      "title": "Cuadrar el cierre del dia sin reconstruir de memoria",
+      "value": "El dueño ve total y detalle de ventas del día para cerrar sin depender de la memoria; soporte cercano al núcleo.",
+      "priority": 4,
+      "origin": ["mvp:funcionalidades-minimas-US-04", "R-04", "pain:registro-incompleto-ventas"]
+    },
+    {
+      "id": "E-05",
+      "title": "Decidir mejor que preparar y que comprar (posterior al MVP)",
+      "value": "Rotación y sugerencia de compra para optimizar decisiones; marcado explícitamente fuera de alcance del MVP en el canvas, por lo que va con la prioridad más baja.",
+      "priority": 5,
+      "origin": ["mvp:fuera-de-alcance-US-07", "mvp:fuera-de-alcance-US-08", "R-05", "R-08", "pain:sin-datos-rotacion", "pain:sobrecompra-merma", "pain:compras-emergencia-costosas"]
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-00",
+      "epic": "E-01",
+      "as_a": "encargado de compras",
+      "want": "administrar el catálogo semilla de productos e insumos (alta, edición y baja) que usa toda la aplicación",
+      "so_that": "que las ventas y los descuentos operen sobre datos existentes desde el primer día",
+      "acceptance_criteria": [
+        "Dado que soy encargado de compras, cuando doy de alta un producto con nombre y precio, entonces queda disponible para marcarse en la pantalla de venta.",
+        "Dado que soy encargado de compras, cuando doy de alta un insumo con unidad de medida y stock inicial, entonces queda disponible para asociarse a recetas y a mínimos.",
+        "Dado un producto o insumo existente, cuando edito o desactivo su registro, entonces el cambio se refleja en las pantallas que lo usan sin romper ventas ya registradas."
+      ],
+      "estimate": 5,
+      "dependencies": [],
+      "open_questions": [],
+      "priority": 1,
+      "origin": ["US-01", "US-02", "R-01", "R-02"]
+    },
+    {
+      "id": "US-01",
+      "epic": "E-01",
+      "as_a": "empleado de ventas",
+      "want": "marcar los productos vendidos en pocos toques desde una sola pantalla",
+      "so_that": "registrar la venta sin frenar la atención en hora pico",
+      "acceptance_criteria": [
+        "Dado un producto del catálogo (US-00), cuando lo marco como vendido, entonces la venta queda registrada con fecha y hora y solo requiere seleccionar el producto (sin formularios adicionales).",
+        "Dado que estoy atendiendo, cuando registro una venta, entonces no necesito cambiar de pantalla: el flujo se completa dentro de la pantalla de venta.",
+        "Dado que marco varios productos en una misma atención, cuando confirmo, entonces todos quedan registrados en una sola operación de venta."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-00"],
+      "open_questions": [],
+      "priority": 2,
+      "origin": ["US-01", "R-01", "R-09", "R-10"]
+    },
+    {
+      "id": "US-02",
+      "epic": "E-02",
+      "as_a": "encargado de compras",
+      "want": "que al registrar una venta se descuenten automáticamente los insumos principales de ese producto según su receta semilla",
+      "so_that": "el inventario refleje el consumo real sin anotar salidas a mano",
+      "acceptance_criteria": [
+        "Dado un producto con receta de insumos precargada (p. ej. capuchino -> leche, café), cuando se registra su venta, entonces el stock de cada insumo de la receta disminuye en la cantidad definida por la receta.",
+        "Dado un producto sin receta asociada, cuando se vende, entonces se descuenta como unidad simple (p. ej. un pan) y el sistema no falla.",
+        "Dado que las recetas se administran como datos semilla por el encargado de compras (precondición documentada, no editor en el MVP), cuando cambia una receta en la fuente de datos, entonces las ventas posteriores aplican la nueva receta."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-00", "US-01"],
+      "open_questions": [],
+      "priority": 3,
+      "origin": ["US-02", "R-02"]
+    },
+    {
+      "id": "US-05",
+      "epic": "E-03",
+      "as_a": "encargado de compras",
+      "want": "definir un mínimo de stock por insumo",
+      "so_that": "las alertas se disparen a tiempo según mi experiencia del negocio",
+      "acceptance_criteria": [
+        "Dado un insumo del catálogo (US-00), cuando configuro su mínimo con un valor numérico, entonces el sistema guarda ese umbral y lo usa como referencia para las alertas (US-03).",
+        "Dado un insumo sin mínimo configurado, cuando reviso su ficha, entonces se muestra como 'sin mínimo' y no genera alertas de stock bajo."
+      ],
+      "estimate": 2,
+      "dependencies": ["US-00"],
+      "open_questions": [],
+      "priority": 4,
+      "origin": ["US-05", "R-03"]
+    },
+    {
+      "id": "US-03",
+      "epic": "E-03",
+      "as_a": "empleado de ventas",
+      "want": "recibir dentro de la app una alerta cuando un insumo baja de su mínimo",
+      "so_that": "no enterarme cuando ya se acabó",
+      "acceptance_criteria": [
+        "Dado un insumo con mínimo configurado (US-05), cuando su stock cae por debajo del mínimo, entonces el sistema muestra una alerta in-app visible sin que yo tenga que revisar perchas o refrigeradora.",
+        "Dado un insumo en alerta, cuando consulto el listado de inventario, entonces aparece destacado como 'bajo stock'.",
+        "Dado que en el MVP el canal de alerta es solo in-app (decisión de alcance: sin push ni WhatsApp), cuando abro la app, entonces veo el conteo o indicador de insumos en alerta de forma proactiva."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-02", "US-05"],
+      "open_questions": [],
+      "priority": 5,
+      "origin": ["US-03", "R-03", "R-11"]
+    },
+    {
+      "id": "US-06",
+      "epic": "E-02",
+      "as_a": "encargado de compras",
+      "want": "registrar las entradas de inventario (compras recibidas)",
+      "so_that": "el stock se reponga y las alertas vuelvan a su estado normal",
+      "acceptance_criteria": [
+        "Dado un insumo, cuando registro una entrada por una cantidad, entonces su stock aumenta en esa cantidad.",
+        "Dado un insumo que estaba en alerta, cuando registro una entrada que lleva su stock por encima del mínimo, entonces deja de estar marcado como 'bajo stock'."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-00", "US-05"],
+      "open_questions": [],
+      "priority": 6,
+      "origin": ["US-06", "R-06"]
+    },
+    {
+      "id": "US-04",
+      "epic": "E-04",
+      "as_a": "dueño de cafetería",
+      "want": "ver el resumen de ventas del día",
+      "so_that": "cuadrar el cierre sin reconstruir todo de memoria",
+      "acceptance_criteria": [
+        "Dado el cierre del día, cuando abro el resumen, entonces veo el total vendido del día.",
+        "Dado el resumen del día, cuando lo consulto, entonces veo el detalle por producto (cantidad y subtotal) de las ventas registradas ese día."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-01"],
+      "open_questions": [],
+      "priority": 7,
+      "origin": ["US-04", "R-04"]
+    },
+    {
+      "id": "US-07",
+      "epic": "E-05",
+      "as_a": "dueño de cafetería",
+      "want": "ver los productos más vendidos por día y por semana",
+      "so_that": "decidir mejor qué preparar y comprar",
+      "acceptance_criteria": [
+        "Dado un rango de fechas, cuando consulto el reporte de rotación, entonces veo los productos ordenados de mayor a menor por cantidad vendida en ese rango.",
+        "Dado que esta historia es un incremento posterior al MVP (decisión de alcance del canvas), cuando se planifique, entonces reutiliza las ventas ya registradas por US-01 sin requerir captura de datos adicional."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-01"],
+      "open_questions": [],
+      "priority": 8,
+      "origin": ["US-07", "R-05"]
+    },
+    {
+      "id": "US-08",
+      "epic": "E-05",
+      "as_a": "encargado de compras",
+      "want": "ver una sugerencia de qué comprar calculada como la cantidad que falta para volver al mínimo de cada insumo bajo stock",
+      "so_that": "evitar compras de emergencia y sobrecompra",
+      "acceptance_criteria": [
+        "Dado el estado de inventario, cuando abro la sugerencia de compra, entonces veo la lista de insumos cuyo stock está por debajo de su mínimo.",
+        "Dado un insumo bajo su mínimo, cuando reviso la sugerencia, entonces la cantidad sugerida es (mínimo - stock actual) según la regla simple acordada para el MVP.",
+        "Dado que esta historia es un incremento posterior al MVP y que el 'consumo estimado' del requisito R-08 queda fuera de esta entrega (decisión de alcance documentada), cuando se calcula la sugerencia, entonces se usa únicamente stock y mínimos, sin proyección de consumo."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-02", "US-05", "US-06"],
+      "open_questions": [],
+      "priority": 9,
+      "origin": ["US-08", "R-08"]
+    }
+  ]
+}

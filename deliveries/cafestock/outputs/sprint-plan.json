@@ -1,0 +1,5 @@
+{
+  "sprint_goal": "Que cada venta registrada en segundos deje el inventario fiel al consumo real y con mínimos definidos, listo para alertar antes del quiebre.",
+  "capacity": 20,
+  "stories": ["US-00", "US-01", "US-02", "US-05", "US-06"]
+}

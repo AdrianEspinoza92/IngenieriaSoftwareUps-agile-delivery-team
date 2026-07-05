@@ -1,0 +1,9 @@
+{
+  "sprint": 1,
+  "sprint_goal": "Al final del sprint, un paciente puede reservar una cita online desde su celular en cualquier momento del dia, recibe confirmacion por WhatsApp de inmediato y el sistema garantiza que no se produciran dobles reservas.",
+  "date": "2026-06-20",
+  "capacity": 20,
+  "committed": 18,
+  "stories": ["US-01", "US-02", "US-03", "US-04", "US-05"],
+  "backlog": ["US-06", "US-07", "US-08", "US-09", "US-10", "US-11", "US-12", "US-13", "US-14", "US-15", "US-16"]
+}

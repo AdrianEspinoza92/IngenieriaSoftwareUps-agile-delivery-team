@@ -1,0 +1,534 @@
+{
+  "delivery": "citasalud",
+  "generated_at": "2026-06-20",
+  "epics": [
+    {
+      "id": "EPIC-01",
+      "title": "Agendamiento online 24/7",
+      "description": "Permite a los pacientes reservar citas en cualquier momento del dia desde un dispositivo movil, eliminando la barrera telefonica que impide a J. agendar fuera de su horario laboral y reduciendo el volumen de llamadas que saturan a M.",
+      "priority": "Alta",
+      "priority_rationale": "Es el output principal del MVP (cadena output-outcome-impact en mvp-canvas.md); sin el agendamiento online las demas epicas no tienen utilidad y el outcome central — pacientes agendan sin llamar — no se produce.",
+      "origin": [
+        "mvp-canvas: Funcionalidad minima 1 — 'Agendamiento online 24/7 con seleccion de franja y confirmacion por WhatsApp. (R-01, R-06)'",
+        "mvp-canvas: Propuesta de valor — 'permite a los pacientes reservar en linea las 24 h'",
+        "requisitos: R-01 — disponibilidad de reserva online fuera de horario telefonico",
+        "requisitos: R-06 — exposicion de disponibilidad de turnos sin llamada",
+        "requisitos: R-08 — accesibilidad movil (no funcional)",
+        "requisitos: R-09 — disponibilidad 24 h (no funcional)",
+        "user-stories: US-01",
+        "personas: dolor cita-telefonica-horario-limitado (J.), dolor llamadas-de-consulta (M.)",
+        "evidence-map: pains cita-telefonica-horario-limitado, llamadas-de-consulta"
+      ],
+      "candidate_stories": [
+        {
+          "id": "EPIC-01-US-01",
+          "title": "Reservar cita online eligiendo medico, fecha y franja disponible",
+          "as_a": "paciente",
+          "want": "reservar una cita en linea en cualquier momento del dia eligiendo medico, fecha y franja horaria disponible",
+          "so_that": "no tenga que llamar durante mi horario de almuerzo ni acumular intentos fallidos",
+          "origin": "user-stories: US-01"
+        },
+        {
+          "id": "EPIC-01-US-02",
+          "title": "Consultar disponibilidad de turnos sin llamar por telefono",
+          "as_a": "paciente",
+          "want": "ver la disponibilidad de franjas horarias directamente en el sistema",
+          "so_that": "no tenga que llamar a la clinica para saber si hay turnos disponibles",
+          "origin": "requisitos: R-06; personas: dolor llamadas-de-consulta (M.)"
+        },
+        {
+          "id": "EPIC-01-US-03",
+          "title": "Recibir confirmacion de la cita por WhatsApp al momento de reservar",
+          "as_a": "paciente",
+          "want": "recibir un mensaje de WhatsApp con los datos de mi cita inmediatamente despues de confirmarla",
+          "so_that": "tenga constancia de la reserva y pueda verificar que quedo registrada correctamente",
+          "origin": "user-stories: US-01; requisitos: R-01"
+        },
+        {
+          "id": "EPIC-01-US-04",
+          "title": "Acceder al sistema de agendamiento desde el celular sin degradacion de experiencia",
+          "as_a": "paciente",
+          "want": "usar el sistema de reservas desde mi telefono movil con una interfaz adaptada",
+          "so_that": "pueda agendar citas desde cualquier lugar sin necesitar una computadora",
+          "origin": "requisitos: R-08; requisitos: R-09; personas: J. (paciente recurrente)"
+        }
+      ]
+    },
+    {
+      "id": "EPIC-02",
+      "title": "Integridad de agenda (cero dobles reservas)",
+      "description": "Garantiza que dos pacientes no puedan ocupar la misma franja horaria mediante validacion en tiempo real, eliminando el error que ocurre aproximadamente dos veces por semana por desincronizacion entre el cuaderno y el Excel, y que deteriora la reputacion de la clinica.",
+      "priority": "Alta",
+      "priority_rationale": "El riesgo de dobles reservas es transversal: si no se bloquea desde el inicio, el agendamiento online introduce el mismo error que ya existe con papel y Excel, haciendo el sistema peor que la situacion actual.",
+      "origin": [
+        "mvp-canvas: Funcionalidad minima 2 — 'Validacion de disponibilidad en tiempo real: cero dobles reservas. (R-02)'",
+        "requisitos: R-02 — validacion en tiempo real e impedimento de franja duplicada",
+        "user-stories: US-02",
+        "personas: dolor dobles-reservas (M.), dolor cita-perdida (J.)",
+        "evidence-map: pains dobles-reservas, cita-perdida"
+      ],
+      "candidate_stories": [
+        {
+          "id": "EPIC-02-US-01",
+          "title": "Bloqueo atomico de franja al confirmar reserva para impedir concurrencia",
+          "as_a": "recepcionista",
+          "want": "que el sistema impida atomicamente que dos reservas simultaneas tomen la misma franja",
+          "so_that": "las dobles reservas dejen de ocurrir aunque dos pacientes intenten agendar al mismo tiempo",
+          "origin": "user-stories: US-02; requisitos: R-02"
+        },
+        {
+          "id": "EPIC-02-US-02",
+          "title": "Mostrar franjas ocupadas como no disponibles en tiempo real para el paciente",
+          "as_a": "paciente",
+          "want": "ver en la pantalla de seleccion solo las franjas que estan libres en el momento en que estoy agendando",
+          "so_that": "no pueda seleccionar un horario ya tomado y evite la frustracion de un rechazo al final del proceso",
+          "origin": "user-stories: US-02; requisitos: R-02"
+        },
+        {
+          "id": "EPIC-02-US-03",
+          "title": "Rechazar intento de reserva en franja ya tomada con mensaje explicativo",
+          "as_a": "paciente",
+          "want": "recibir un mensaje claro cuando la franja que intento reservar ya fue tomada durante mi proceso",
+          "so_that": "entienda que debo elegir otra franja sin confundirme sobre el estado de mi solicitud",
+          "origin": "user-stories: US-02"
+        }
+      ]
+    },
+    {
+      "id": "EPIC-03",
+      "title": "Recordatorios automaticos y cancelacion por WhatsApp",
+      "description": "Envia recordatorios automaticos por WhatsApp 24 horas antes de cada cita y permite al paciente cancelar desde el mismo mensaje, reduciendo las inasistencias sin aviso y liberando a M. de las aproximadamente 1,5 horas diarias de llamadas de recordatorio.",
+      "priority": "Alta",
+      "priority_rationale": "Ataca la metrica de impacto central del MVP (inasistencias <= 8 % al mes 3) y elimina la tarea de mayor carga diaria de M.; los tres dolores que resuelve estan presentes en las tres personas primarias del discovery.",
+      "origin": [
+        "mvp-canvas: Funcionalidad minima 3 — 'Recordatorio automatico por WhatsApp 24 h antes, con opcion de cancelar desde el mensaje. (R-03)'",
+        "mvp-canvas: Resultado esperado — 'La recepcionista deja de hacer rondas de llamadas de recordatorio (~1,5 h/dia liberadas)'",
+        "mvp-canvas: Metrica de exito — 'Tasa de inasistencia sin aviso previo <= 8 % al tercer mes'",
+        "requisitos: R-03 — recordatorios automaticos sin intervencion manual de la recepcionista",
+        "user-stories: US-03",
+        "personas: dolor recordatorios-manuales (M.), dolor recordatorio-inconsistente (J.), dolor no-shows-sin-aviso (Dra. S.)",
+        "evidence-map: pains recordatorios-manuales, recordatorio-inconsistente, no-shows-sin-aviso"
+      ],
+      "candidate_stories": [
+        {
+          "id": "EPIC-03-US-01",
+          "title": "Enviar recordatorio automatico por WhatsApp 24 horas antes de la cita",
+          "as_a": "paciente",
+          "want": "recibir un mensaje de WhatsApp con fecha, hora y nombre de la medico 24 horas antes de mi cita",
+          "so_that": "no olvide la cita ni genere una inasistencia sin previo aviso",
+          "origin": "user-stories: US-03; requisitos: R-03"
+        },
+        {
+          "id": "EPIC-03-US-02",
+          "title": "Cancelar la cita respondiendo al mensaje de recordatorio de WhatsApp",
+          "as_a": "paciente",
+          "want": "poder cancelar mi cita directamente desde el mensaje de recordatorio de WhatsApp sin entrar al sistema",
+          "so_that": "la clinica sepa con anticipacion que no ire y pueda asignar esa franja a otro paciente",
+          "origin": "user-stories: US-03"
+        },
+        {
+          "id": "EPIC-03-US-03",
+          "title": "Liberar la franja automaticamente cuando el paciente cancela via WhatsApp",
+          "as_a": "recepcionista",
+          "want": "que al confirmar la cancelacion por WhatsApp la franja quede libre en la agenda de forma inmediata y automatica",
+          "so_that": "otro paciente pueda agendar en ese horario sin mi intervencion manual",
+          "origin": "user-stories: US-03; requisitos: R-03"
+        }
+      ]
+    },
+    {
+      "id": "EPIC-04",
+      "title": "Agenda digital movil para la medico",
+      "description": "Ofrece a la Dra. S. una vista en tiempo real de su agenda desde el celular y la capacidad de bloquear franjas por ausencias o imprevistos, eliminando la dependencia de llamar a recepcion y los huecos no previstos en su jornada.",
+      "priority": "Media",
+      "priority_rationale": "Es indispensable para que la Dra. S. adopte el sistema (lado de la oferta), pero depende de EPIC-01 y EPIC-02 para tener datos reales; el mvp-canvas la referencia como complemento necesario, no como entry point.",
+      "origin": [
+        "mvp-canvas: Funcionalidad minima 4 — 'Vista de agenda en tiempo real para la medico, accesible desde el celular. (R-04)'",
+        "mvp-canvas: Funcionalidad minima 5 — 'Bloqueo de franjas por la medico (congresos, vacaciones, imprevistos). (R-07)'",
+        "mvp-canvas: Notas de priorizacion — 'US-04 y US-05 son el lado de la oferta: sin ellas la medico no puede controlar su propia agenda, lo que hace inutil el sistema de cara a ella.'",
+        "requisitos: R-04 — consulta y gestion de agenda desde cualquier dispositivo",
+        "requisitos: R-07 — bloqueo de franjas con reflejo inmediato para todos",
+        "requisitos: R-08 — accesibilidad movil (no funcional)",
+        "user-stories: US-04, US-05",
+        "personas: dolor agenda-inaccesible-remotamente (Dra. S.)",
+        "evidence-map: pain agenda-inaccesible-remotamente"
+      ],
+      "candidate_stories": [
+        {
+          "id": "EPIC-04-US-01",
+          "title": "Ver agenda diaria completa desde el celular con estado de cada cita",
+          "as_a": "medico",
+          "want": "consultar mi agenda del dia desde el celular con el nombre del paciente, hora y estado (confirmada/cancelada)",
+          "so_that": "no tenga que llamar a recepcion para saber cuantos pacientes tengo al dia siguiente",
+          "origin": "user-stories: US-04; requisitos: R-04"
+        },
+        {
+          "id": "EPIC-04-US-02",
+          "title": "Recibir actualizaciones en tiempo real de nuevas citas y cancelaciones en la agenda",
+          "as_a": "medico",
+          "want": "que mi vista de agenda se actualice automaticamente cuando se agrega o cancela una cita sin tener que recargar manualmente",
+          "so_that": "siempre tenga la informacion vigente sin depender de que alguien me avise",
+          "origin": "user-stories: US-04; requisitos: R-04"
+        },
+        {
+          "id": "EPIC-04-US-03",
+          "title": "Bloquear un rango de fechas u horas para impedir reservas de pacientes",
+          "as_a": "medico",
+          "want": "seleccionar un rango de fechas u horas y marcarlo como bloqueado para que los pacientes no puedan agendar en ese periodo",
+          "so_that": "pueda gestionar congresos, vacaciones o imprevistos sin que el sistema permita citas en esos momentos",
+          "origin": "user-stories: US-05; requisitos: R-07"
+        },
+        {
+          "id": "EPIC-04-US-04",
+          "title": "Ver reflejo inmediato de bloqueos en la disponibilidad publica",
+          "as_a": "recepcionista",
+          "want": "que cuando la medico activa un bloqueo, esas franjas desaparezcan inmediatamente de la disponibilidad visible para los pacientes",
+          "so_that": "no haya reservas erroneas en periodos donde la medico no estara disponible",
+          "origin": "user-stories: US-05; requisitos: R-07"
+        }
+      ]
+    },
+    {
+      "id": "EPIC-05",
+      "title": "Motivo de consulta al agendar",
+      "description": "Permite a la Dra. S. conocer el motivo de la visita antes de que el paciente llegue, reduciendo el tiempo perdido al inicio de la consulta en obtener informacion basica; es un valor anadido de segunda fase exclusivo para la medico.",
+      "priority": "Baja",
+      "priority_rationale": "El mvp-canvas lo marca explicitamente como segunda fase y fuera del nucleo MVP; no ataca el cuello de botella principal (inasistencias) y su ausencia no invalida ni bloquea ninguna otra epica.",
+      "origin": [
+        "mvp-canvas: Fuera de alcance — 'Motivo de consulta al agendar (US-06 — segunda fase; anade valor pero no es el cuello de botella principal)'",
+        "requisitos: R-05 — registro de motivo de consulta visible para la medico",
+        "user-stories: US-06 (segunda fase)",
+        "personas: dolor falta-info-paciente-nuevo (Dra. S.)",
+        "evidence-map: pain falta-info-paciente-nuevo"
+      ],
+      "candidate_stories": [
+        {
+          "id": "EPIC-05-US-01",
+          "title": "Ingresar motivo de consulta (campo opcional) al completar el agendamiento",
+          "as_a": "paciente",
+          "want": "poder escribir el motivo de mi visita en un campo opcional al momento de agendar (maximo 200 caracteres)",
+          "so_that": "la medico pueda prepararse para mi consulta y aprovechar mejor el tiempo disponible",
+          "origin": "user-stories: US-06; requisitos: R-05"
+        },
+        {
+          "id": "EPIC-05-US-02",
+          "title": "Ver el motivo de consulta junto al nombre del paciente en la agenda de la medico",
+          "as_a": "medico",
+          "want": "ver el motivo de consulta registrado por el paciente junto a su nombre y horario en mi agenda",
+          "so_that": "pueda revisar los casos antes de que lleguen y no perder parte de la consulta averiguando informacion basica",
+          "origin": "user-stories: US-06; requisitos: R-05"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "OQ-01",
+      "question": "Costo y viabilidad de la API de WhatsApp Business para una clinica de escala pequena",
+      "impact": "Puede bloquear EPIC-03 completo si el costo no es asumible; necesita decision antes de comprometer historias de recordatorio y cancelacion.",
+      "origin": "mvp-canvas: Riesgos/supuestos 3 — 'El costo de la API de WhatsApp Business es asumible por una clinica pequena'"
+    },
+    {
+      "id": "OQ-02",
+      "question": "Cobertura real de WhatsApp en la base de pacientes de la clinica mas alla del perfil de J.",
+      "impact": "Si una porcion significativa de pacientes no usa WhatsApp, EPIC-03 y la confirmacion de EPIC-01 necesitan un canal alternativo no definido en el inbox.",
+      "origin": "mvp-canvas: Riesgos/supuestos 1; personas.md: J. es adulto de 58 anos, pero la base puede incluir perfiles de menor adopcion digital"
+    },
+    {
+      "id": "OQ-03",
+      "question": "Plan de migracion y entrenamiento para que la recepcionista abandone el cuaderno y el Excel desde el dia 1 sin uso paralelo",
+      "impact": "Sin definicion, el riesgo de dobles reservas por uso dual del sistema antiguo y el nuevo puede invalidar EPIC-02.",
+      "origin": "mvp-canvas: Riesgos/supuestos 2 — 'La recepcionista abandona el cuaderno y el Excel desde el dia 1'"
+    },
+    {
+      "id": "OQ-04",
+      "question": "Proceso de configuracion de la disponibilidad base de la medico: quien la define, como se modifica y con que granularidad",
+      "impact": "Sin este requisito, EPIC-04 no puede entregar un producto completo; las historias de bloqueo y vista de agenda dependen de que exista una disponibilidad base configurada.",
+      "origin": "mvp-canvas: Riesgos/supuestos 4 — 'La medico define su disponibilidad base una vez al inicio y mantiene los bloqueos al dia'; ausente en requisitos.md"
+    },
+    {
+      "id": "OQ-05",
+      "question": "Mecanismo de autenticacion e identidad para pacientes, recepcionista y medico",
+      "impact": "Bloquea el refinamiento de historias de EPIC-01 y EPIC-04; sin saber si hay registro previo, login, OTP u otro metodo, las historias no son estimables.",
+      "origin": "Ausente en requisitos.md, user-stories.md y mvp-canvas.md; ningun artefacto del inbox lo define"
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-01",
+      "epic": "EPIC-01",
+      "title": "Reservar cita online eligiendo medico, fecha y franja disponible",
+      "as_a": "paciente",
+      "want": "reservar una cita en linea en cualquier momento del dia eligiendo medico, fecha y franja horaria disponible, autenticandome con mi numero de cedula y fecha de nacimiento",
+      "so_that": "no tenga que llamar durante mi horario de almuerzo ni acumular intentos fallidos",
+      "acceptance_criteria": [
+        "Dado un paciente que ingresa su cedula y fecha de nacimiento validos, cuando el sistema los verifica, entonces accede al flujo de agendamiento sin necesidad de contrasena.",
+        "Dado un paciente autenticado, cuando selecciona medico, fecha y franja libre y confirma la reserva, entonces la cita queda registrada en el sistema y la franja desaparece de la disponibilidad publica de forma inmediata.",
+        "Dado que el paciente completa el flujo de reserva, cuando el sistema registra la cita, entonces el paciente recibe un mensaje de WhatsApp con medico, fecha y hora de la cita en menos de 60 segundos."
+      ],
+      "estimate": 5,
+      "dependencies": [],
+      "open_questions": [],
+      "priority": 1,
+      "origin": ["user-stories: US-01", "requisitos: R-01", "mvp-canvas: Funcionalidad minima 1"]
+    },
+    {
+      "id": "US-02",
+      "epic": "EPIC-01",
+      "title": "Consultar disponibilidad de turnos sin llamar por telefono",
+      "as_a": "paciente",
+      "want": "ver la disponibilidad de franjas horarias directamente en el sistema sin necesidad de autenticacion previa",
+      "so_that": "no tenga que llamar a la clinica para saber si hay turnos disponibles",
+      "acceptance_criteria": [
+        "Dado un visitante que abre la pagina de disponibilidad sin autenticarse, cuando selecciona un medico y una fecha, entonces el sistema muestra las franjas libres y ocupadas de ese dia.",
+        "Dado que una franja acaba de ser reservada por otro paciente, cuando el visitante consulta la disponibilidad, entonces esa franja aparece como ocupada en menos de 5 segundos desde la confirmacion."
+      ],
+      "estimate": 3,
+      "dependencies": [],
+      "open_questions": [],
+      "priority": 2,
+      "origin": ["requisitos: R-06", "personas: dolor llamadas-de-consulta (M.)"]
+    },
+    {
+      "id": "US-03",
+      "epic": "EPIC-01",
+      "title": "Recibir confirmacion de la cita por WhatsApp al momento de reservar",
+      "as_a": "paciente",
+      "want": "recibir un mensaje de WhatsApp con los datos de mi cita inmediatamente despues de confirmarla",
+      "so_that": "tenga constancia de la reserva y pueda verificar que quedo registrada correctamente",
+      "acceptance_criteria": [
+        "Dado que el paciente confirma una reserva exitosa, cuando el sistema la registra, entonces se envia un mensaje de WhatsApp al numero del paciente con: nombre de la medico, fecha, hora y un identificador de la cita, en menos de 60 segundos.",
+        "Dado que la API de WhatsApp Business no esta disponible en el momento del envio (supuesto OQ-01: costo ~$0.05 USD/conversacion asumible), cuando ocurre el fallo, entonces el sistema registra el error internamente y la cita queda guardada de todas formas."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-01"],
+      "open_questions": [],
+      "priority": 3,
+      "origin": ["user-stories: US-01", "requisitos: R-01", "mvp-canvas: Funcionalidad minima 1"]
+    },
+    {
+      "id": "US-04",
+      "epic": "EPIC-01",
+      "title": "Acceder al sistema de agendamiento desde el celular sin degradacion de experiencia",
+      "as_a": "paciente",
+      "want": "usar el sistema de reservas desde mi telefono movil con una interfaz que se adapte a la pantalla del celular",
+      "so_that": "pueda agendar citas desde cualquier lugar sin necesitar una computadora",
+      "acceptance_criteria": [
+        "Dado un paciente que abre el sistema en un telefono con pantalla de 360 px de ancho, cuando navega por las pantallas de disponibilidad y reserva, entonces todos los elementos de interfaz son visibles y operables sin desplazamiento horizontal.",
+        "Dado que el sistema esta disponible 24 horas al dia (supuesto OQ-04: disponibilidad base configurada en setup inicial), cuando el paciente accede a las 23:00 de un dia cualquiera, entonces puede consultar disponibilidad y completar una reserva."
+      ],
+      "estimate": 2,
+      "dependencies": ["US-01", "US-02"],
+      "open_questions": [],
+      "priority": 4,
+      "origin": ["requisitos: R-08", "requisitos: R-09", "personas: J. (paciente recurrente)"]
+    },
+    {
+      "id": "US-05",
+      "epic": "EPIC-02",
+      "title": "Bloqueo atomico de franja al confirmar reserva para impedir concurrencia",
+      "as_a": "recepcionista",
+      "want": "que el sistema impida que dos reservas simultaneas tomen la misma franja mediante un bloqueo atomico a nivel de base de datos",
+      "so_that": "las dobles reservas dejen de ocurrir aunque dos pacientes intenten agendar al mismo tiempo",
+      "acceptance_criteria": [
+        "Dado que dos solicitudes de reserva llegan al sistema para la misma franja en el mismo instante, cuando la primera se confirma, entonces la segunda recibe un mensaje de conflicto y la franja queda asignada unicamente a la primera.",
+        "Dado que existe una cita activa en una franja horaria, cuando cualquier actor del sistema intenta crear otra cita en ese mismo horario, entonces el sistema rechaza la operacion con codigo de error de conflicto y no modifica la cita existente."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-01"],
+      "open_questions": [],
+      "priority": 5,
+      "origin": ["user-stories: US-02", "requisitos: R-02", "mvp-canvas: Funcionalidad minima 2"]
+    },
+    {
+      "id": "US-06",
+      "epic": "EPIC-02",
+      "title": "Mostrar franjas ocupadas como no disponibles en tiempo real para el paciente",
+      "as_a": "paciente",
+      "want": "ver en la pantalla de seleccion de horario unicamente las franjas que estan libres en el momento exacto en que estoy agendando",
+      "so_that": "no pueda seleccionar un horario ya tomado y evite la frustracion de un rechazo al final del proceso",
+      "acceptance_criteria": [
+        "Dado que el paciente visualiza la pantalla de seleccion de franjas, cuando una franja es reservada por otro paciente mientras el primero sigue en la pantalla, entonces esa franja cambia su estado a ocupada en la interfaz sin necesidad de recargar la pagina.",
+        "Dado que todas las franjas de un dia estan ocupadas, cuando el paciente selecciona ese dia, entonces el sistema no muestra ninguna franja disponible y sugiere elegir otro dia."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-02", "US-05"],
+      "open_questions": [],
+      "priority": 6,
+      "origin": ["user-stories: US-02", "requisitos: R-02"]
+    },
+    {
+      "id": "US-07",
+      "epic": "EPIC-02",
+      "title": "Rechazar intento de reserva en franja ya tomada con mensaje explicativo",
+      "as_a": "paciente",
+      "want": "recibir un mensaje claro cuando la franja que intento reservar ya fue tomada durante mi proceso de agendamiento",
+      "so_that": "entienda que debo elegir otra franja sin confundirme sobre el estado de mi solicitud",
+      "acceptance_criteria": [
+        "Dado que un paciente intenta confirmar una reserva en una franja que fue tomada mientras completaba el formulario, cuando el sistema detecta el conflicto, entonces muestra el mensaje 'Esta franja ya fue reservada. Por favor elige otro horario.' y no crea ninguna cita.",
+        "Dado que el sistema rechaza la reserva por conflicto, cuando muestra el mensaje de error, entonces el paciente permanece en el paso de seleccion de franja con la disponibilidad actualizada para que elija otro horario sin perder sus datos previos."
+      ],
+      "estimate": 2,
+      "dependencies": ["US-05", "US-06"],
+      "open_questions": [],
+      "priority": 7,
+      "origin": ["user-stories: US-02"]
+    },
+    {
+      "id": "US-08",
+      "epic": "EPIC-03",
+      "title": "Enviar recordatorio automatico por WhatsApp 24 horas antes de la cita",
+      "as_a": "paciente",
+      "want": "recibir un mensaje de WhatsApp con fecha, hora y nombre de la medico exactamente 24 horas antes de mi cita, sin que la recepcionista deba hacer nada",
+      "so_that": "no olvide la cita ni genere una inasistencia sin previo aviso",
+      "acceptance_criteria": [
+        "Dado que existe una cita confirmada para manana a las 10:00, cuando el reloj del sistema marca las 10:00 del dia anterior, entonces el sistema envia automaticamente un mensaje de WhatsApp al paciente con: nombre de la medico, fecha, hora y la opcion de cancelar respondiendo al mensaje (supuesto OQ-01: API de WhatsApp Business disponible a ~$0.05/conversacion).",
+        "Dado que el recordatorio se programa al confirmar la cita, cuando la cita es cancelada antes de que se envie el recordatorio, entonces el sistema cancela el envio pendiente y no envia el mensaje.",
+        "Dado que el recordatorio se envia correctamente, cuando el sistema obtiene confirmacion de entrega de WhatsApp, entonces registra el estado del recordatorio como 'enviado' en la base de datos."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-01", "US-03"],
+      "open_questions": [],
+      "priority": 8,
+      "origin": ["user-stories: US-03", "requisitos: R-03", "mvp-canvas: Funcionalidad minima 3"]
+    },
+    {
+      "id": "US-09",
+      "epic": "EPIC-03",
+      "title": "Cancelar la cita respondiendo al mensaje de recordatorio de WhatsApp",
+      "as_a": "paciente",
+      "want": "poder cancelar mi cita respondiendo con una palabra clave (por ejemplo 'CANCELAR') al mensaje de recordatorio de WhatsApp, sin necesidad de entrar al sistema",
+      "so_that": "la clinica sepa con anticipacion que no ire y pueda asignar esa franja a otro paciente",
+      "acceptance_criteria": [
+        "Dado que el paciente recibe el mensaje de recordatorio de WhatsApp, cuando responde con la palabra clave 'CANCELAR' (en cualquier combinacion de mayusculas/minusculas), entonces el sistema recibe el webhook de WhatsApp Business, identifica la cita asociada al numero de telefono y la marca como cancelada.",
+        "Dado que el paciente envia 'CANCELAR' y el sistema procesa la cancelacion, cuando la cancelacion es exitosa, entonces el sistema responde al paciente con un mensaje de confirmacion que incluye la fecha y hora de la cita cancelada."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-08"],
+      "open_questions": [],
+      "priority": 9,
+      "origin": ["user-stories: US-03"]
+    },
+    {
+      "id": "US-10",
+      "epic": "EPIC-03",
+      "title": "Liberar la franja automaticamente cuando el paciente cancela via WhatsApp",
+      "as_a": "recepcionista",
+      "want": "que al procesar la cancelacion por WhatsApp la franja quede libre en la agenda de forma inmediata y automatica",
+      "so_that": "otro paciente pueda agendar en ese horario sin mi intervencion manual",
+      "acceptance_criteria": [
+        "Dado que el sistema recibe y procesa la cancelacion de una cita via WhatsApp, cuando la cancelacion es registrada, entonces la franja horaria queda disponible en la vista publica de disponibilidad en menos de 10 segundos.",
+        "Dado que la franja queda libre tras una cancelacion via WhatsApp, cuando la recepcionista consulta la agenda en ese momento, entonces la franja aparece como disponible y puede ser tomada por otro paciente."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-09", "US-05"],
+      "open_questions": [],
+      "priority": 10,
+      "origin": ["user-stories: US-03", "requisitos: R-03"]
+    },
+    {
+      "id": "US-11",
+      "epic": "EPIC-04",
+      "title": "Ver agenda diaria completa desde el celular con estado de cada cita",
+      "as_a": "medico",
+      "want": "consultar mi agenda del dia desde el celular con el nombre del paciente, hora y estado de cada cita (confirmada o cancelada), autenticandome con usuario y contrasena",
+      "so_that": "no tenga que llamar a recepcion para saber cuantos pacientes tengo al dia siguiente",
+      "acceptance_criteria": [
+        "Dado que la medico ingresa sus credenciales de usuario y contrasena validas (supuesto OQ-05: autenticacion con usuario+contrasena para medico y recepcionista), cuando accede a la vista de agenda desde un celular, entonces ve la lista de citas del dia ordenadas por hora con: nombre del paciente, hora de la cita y estado (confirmada/cancelada).",
+        "Dado que la medico accede a su agenda desde un celular con pantalla de 360 px, cuando navega por la lista de citas, entonces todos los elementos son legibles y operables sin desplazamiento horizontal."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-01", "US-05"],
+      "open_questions": [],
+      "priority": 11,
+      "origin": ["user-stories: US-04", "requisitos: R-04", "mvp-canvas: Funcionalidad minima 4"]
+    },
+    {
+      "id": "US-12",
+      "epic": "EPIC-04",
+      "title": "Recibir actualizaciones en tiempo real de nuevas citas y cancelaciones en la agenda de la medico",
+      "as_a": "medico",
+      "want": "que mi vista de agenda se actualice automaticamente cuando se agrega o cancela una cita, sin tener que recargar la pagina manualmente",
+      "so_that": "siempre tenga la informacion vigente sin depender de que alguien me avise",
+      "acceptance_criteria": [
+        "Dado que la medico tiene la vista de agenda abierta en su celular, cuando un paciente confirma una nueva cita para el dia actual, entonces la cita aparece en la agenda de la medico en menos de 10 segundos sin que ella recargue la pagina.",
+        "Dado que la medico tiene la vista de agenda abierta en su celular, cuando se registra la cancelacion de una cita del dia, entonces esa cita cambia su estado a cancelada en la agenda en menos de 10 segundos sin recarga manual."
+      ],
+      "estimate": 3,
+      "dependencies": ["US-11"],
+      "open_questions": [],
+      "priority": 12,
+      "origin": ["user-stories: US-04", "requisitos: R-04"]
+    },
+    {
+      "id": "US-13",
+      "epic": "EPIC-04",
+      "title": "Bloquear un rango de fechas u horas para impedir reservas de pacientes",
+      "as_a": "medico",
+      "want": "seleccionar un rango de fechas u horas desde mi celular y marcarlo como bloqueado para que los pacientes no puedan agendar en ese periodo",
+      "so_that": "pueda gestionar congresos, vacaciones o imprevistos sin que el sistema permita citas en esos momentos",
+      "acceptance_criteria": [
+        "Dado que la medico esta autenticada y accede a la opcion de bloqueo, cuando selecciona un rango de fechas (fecha inicio, fecha fin) y confirma el bloqueo, entonces el sistema registra el bloqueo y esas franjas dejan de aparecer como disponibles para los pacientes de forma inmediata.",
+        "Dado que la medico crea un bloqueo para los proximos 5 dias, cuando un paciente intenta agendar en cualquiera de esas fechas, entonces el sistema no muestra ninguna franja disponible en ese rango.",
+        "Dado que la medico quiere bloquear horas especificas de un dia (ejemplo: de 14:00 a 16:00), cuando selecciona el rango horario y confirma, entonces solo esas horas quedan bloqueadas y el resto del dia permanece disponible."
+      ],
+      "estimate": 5,
+      "dependencies": ["US-11"],
+      "open_questions": [],
+      "priority": 13,
+      "origin": ["user-stories: US-05", "requisitos: R-07", "mvp-canvas: Funcionalidad minima 5"]
+    },
+    {
+      "id": "US-14",
+      "epic": "EPIC-04",
+      "title": "Ver reflejo inmediato de bloqueos en la disponibilidad publica",
+      "as_a": "recepcionista",
+      "want": "que cuando la medico activa un bloqueo, esas franjas desaparezcan inmediatamente de la disponibilidad visible para los pacientes",
+      "so_that": "no haya reservas erroneas en periodos donde la medico no estara disponible",
+      "acceptance_criteria": [
+        "Dado que la medico acaba de confirmar un bloqueo para una franja o rango de fechas, cuando un paciente consulta la disponibilidad en esa franja en los siguientes 10 segundos, entonces la franja ya no aparece como disponible.",
+        "Dado que la recepcionista consulta la agenda mientras la medico aplica un bloqueo, cuando el bloqueo se confirma, entonces la agenda de la recepcionista refleja las franjas bloqueadas sin necesidad de recargar la pagina."
+      ],
+      "estimate": 2,
+      "dependencies": ["US-13", "US-06"],
+      "open_questions": [],
+      "priority": 14,
+      "origin": ["user-stories: US-05", "requisitos: R-07"]
+    },
+    {
+      "id": "US-15",
+      "epic": "EPIC-05",
+      "title": "Ingresar motivo de consulta (campo opcional) al completar el agendamiento",
+      "as_a": "paciente",
+      "want": "poder escribir el motivo de mi visita en un campo de texto opcional de hasta 200 caracteres al momento de finalizar el agendamiento",
+      "so_that": "la medico pueda prepararse para mi consulta y aprovechar mejor el tiempo de la cita",
+      "acceptance_criteria": [
+        "Dado que el paciente llega al paso de confirmacion del agendamiento, cuando visualiza el formulario, entonces el campo 'Motivo de consulta' aparece como opcional (no es obligatorio para completar la reserva).",
+        "Dado que el paciente escribe un motivo de mas de 200 caracteres, cuando intenta confirmar la reserva, entonces el sistema muestra un mensaje indicando que el motivo no puede superar 200 caracteres y no permite continuar hasta corregirlo.",
+        "Dado que el paciente deja el campo de motivo en blanco, cuando confirma la reserva, entonces la cita se registra correctamente sin motivo y sin ningun error."
+      ],
+      "estimate": 2,
+      "dependencies": ["US-01"],
+      "open_questions": [],
+      "priority": 15,
+      "origin": ["user-stories: US-06", "requisitos: R-05"]
+    },
+    {
+      "id": "US-16",
+      "epic": "EPIC-05",
+      "title": "Ver el motivo de consulta junto al nombre del paciente en la agenda de la medico",
+      "as_a": "medico",
+      "want": "ver el motivo de consulta registrado por el paciente junto a su nombre y horario en la vista de mi agenda",
+      "so_that": "pueda revisar los casos antes de que lleguen y no perder tiempo de consulta averiguando informacion basica",
+      "acceptance_criteria": [
+        "Dado que un paciente agendo una cita e ingreso un motivo de consulta, cuando la medico abre la vista de agenda y localiza esa cita, entonces puede ver el motivo de consulta debajo del nombre del paciente en la misma tarjeta de cita.",
+        "Dado que un paciente agendo sin ingresar motivo, cuando la medico revisa esa cita en su agenda, entonces el campo de motivo no aparece o muestra 'Sin motivo registrado', sin generar error ni espacio en blanco confuso."
+      ],
+      "estimate": 2,
+      "dependencies": ["US-11", "US-15"],
+      "open_questions": [],
+      "priority": 16,
+      "origin": ["user-stories: US-06", "requisitos: R-05"]
+    }
+  ]
+}
